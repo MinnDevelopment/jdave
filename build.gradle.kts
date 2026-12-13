@@ -13,6 +13,8 @@ java {
     }
 }
 
+repositories { mavenCentral() }
+
 subprojects {
     apply(plugin = "java-library")
     apply(plugin = "formatting")

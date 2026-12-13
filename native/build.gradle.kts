@@ -36,22 +36,28 @@ fun getArtifactName(): String {
 }
 
 fun getArtifactDownloadUrl(): String {
-    return "https://github.com/MinnDevelopment/libdave/releases/download/v1.1.1/${getArtifactName()}"
+    return "https://github.com/MinnDevelopment/libdave/releases/download/v1.3.0/${getArtifactName()}"
 }
 
 val nativeResourceRoot = "resources/libdave"
 val downloadDir: Provider<Directory> = layout.buildDirectory.dir("downloads")
 
-val downloadNatives by
-    tasks.registering(Download::class) {
+val downloadNatives =
+    tasks.register<Download>("downloadNatives") {
+        group = "build"
+        description = "Downloads the native libraries for the current platform"
+
         doFirst { Files.createDirectories(downloadDir.get().asFile.toPath()) }
 
         src(getArtifactDownloadUrl())
         dest(downloadDir)
     }
 
-val assembleNatives by
-    tasks.registering(Copy::class) {
+val assembleNatives =
+    tasks.register<Copy>("assembleNatives") {
+        group = "build"
+        description = "Assembles the native libraries for the current platform"
+
         dependsOn(downloadNatives)
 
         from(zipTree(downloadDir.get().file(getArtifactName()))) {

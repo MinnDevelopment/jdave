@@ -1,13 +1,13 @@
 [libraries]
-jda = "net.dv8tion:JDA:6.3.0"
+jda = "net.dv8tion:JDA:6.7.0"
 jreleaser = "org.jreleaser:jreleaser-gradle-plugin:1.22.0"
-jspecify = "org.jspecify:jspecify:1.0.0"
-junit-bom = "org.junit:junit-bom:5.10.0"
-logback = "ch.qos.logback:logback-classic:1.5.23"
-slf4j-api = "org.slf4j:slf4j-api:2.0.17"
+jspecify = "org.jspecify:jspecify:1.0.1"
+junit-bom = "org.junit:junit-bom:6.1.3"
+logback = "ch.qos.logback:logback-classic:1.6.8"
+slf4j-api = "org.slf4j:slf4j-api:2.0.20"
 # @pin Version 8.0.0 is incompatible with jreleaser (see https://github.com/jreleaser/jreleaser/issues/1989)
 spotless = "com.diffplug.spotless:spotless-plugin-gradle:7.2.1"
 
 [plugins]
 download = "de.undercouch.download:5.7.0"
-version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.0"
+version-catalog-update = "nl.littlerobots.version-catalog-update:1.1.2"

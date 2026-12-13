@@ -1,15 +1,10 @@
 import org.gradle.kotlin.dsl.withType
-import org.jreleaser.gradle.plugin.JReleaserExtension
-import org.jreleaser.gradle.plugin.tasks.AbstractJReleaserTask
-import org.jreleaser.model.Active
 
 plugins {
     `java-library`
     `maven-publish`
-
-    id("org.jreleaser")
+    signing
 }
-
 
 interface PublishingEnvironmentExtension {
     val moduleName: Property<String>
@@ -79,33 +74,11 @@ configure<PublishingExtension> {
     }
 }
 
-configure<JReleaserExtension> {
-    gitRootSearch = true
+private val secretKey = project.providers.environmentVariable("GPG_SECRET_KEY")
 
-    release {
-        github {
-            enabled = false
-        }
+if (secretKey.isPresent) {
+    configure<SigningExtension> {
+        useInMemoryPgpKeys(secretKey.get(), null)
+        sign(publishing.publications)
     }
-
-    signing.pgp {
-        active = Active.RELEASE
-        armored = true
-    }
-
-    deploy {
-        maven {
-            mavenCentral {
-                register("sonatype") {
-                    active = Active.RELEASE
-                    url = "https://central.sonatype.com/api/v1/publisher"
-                    stagingRepository(stagingDirectory.asFile.relativeTo(projectDir).path)
-                }
-            }
-        }
-    }
-}
-
-tasks.withType<AbstractJReleaserTask>().configureEach {
-    mustRunAfter(tasks.named("publish"))
 }

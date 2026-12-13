@@ -93,7 +93,7 @@ private val secretKey = project.providers.environmentVariable("GPG_SECRET_KEY")
 
 if (secretKey.isPresent) {
     configure<SigningExtension> {
-        useInMemoryPgpKeys(secretKey.get(), null)
+        useInMemoryPgpKeys(secretKey.get(), "")
         sign(publishing.publications)
     }
 }

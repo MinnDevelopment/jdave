@@ -4,6 +4,8 @@ plugins {
     `java-library`
     `maven-publish`
     signing
+    id("com.gradleup.nmcp")
+    id("com.gradleup.nmcp.aggregation")
 }
 
 interface PublishingEnvironmentExtension {
@@ -12,12 +14,23 @@ interface PublishingEnvironmentExtension {
 
 val publishingEnvironment = project.extensions.create<PublishingEnvironmentExtension>("publishingEnvironment")
 
+nmcpAggregation {
+    centralPortal {
+        username = System.getenv("MAVENCENTRAL_USERNAME")
+        password = System.getenv("MAVENCENTRAL_TOKEN")
+    }
+}
+
 configure<JavaPluginExtension> {
     withJavadocJar()
     withSourcesJar()
 
     afterEvaluate {
         base.archivesName = publishingEnvironment.moduleName
+    }
+
+    dependencies {
+        nmcpAggregation(project(project.path))
     }
 }
 

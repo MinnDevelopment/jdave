@@ -10,4 +10,6 @@ repositories {
 
 dependencies {
     implementation(libs.spotless)
+    implementation(libs.nmcp.aggregation)
+    implementation(libs.nmcp)
 }

@@ -5,6 +5,8 @@ junit-bom = "org.junit:junit-bom:6.1.3"
 logback = "ch.qos.logback:logback-classic:1.6.8"
 slf4j-api = "org.slf4j:slf4j-api:2.0.20"
 spotless = "com.diffplug.spotless:spotless-plugin-gradle:8.12.0"
+nmcp-aggregation = "com.gradleup.nmcp.aggregation:com.gradleup.nmcp.aggregation.gradle.plugin:1.6.2"
+nmcp = "com.gradleup.nmcp:nmcp:1.6.2"
 
 [plugins]
 download = "de.undercouch.download:5.7.0"

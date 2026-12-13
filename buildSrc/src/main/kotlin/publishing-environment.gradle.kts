@@ -1,3 +1,4 @@
+import nmcp.NmcpExtension
 import org.gradle.kotlin.dsl.withType
 
 plugins {
@@ -14,8 +15,9 @@ interface PublishingEnvironmentExtension {
 
 val publishingEnvironment = project.extensions.create<PublishingEnvironmentExtension>("publishingEnvironment")
 
-nmcpAggregation {
-    centralPortal {
+configure<NmcpExtension> {
+    @Suppress("DEPRECATION") // this is deprecated, but the suggested alternative does not work
+    publishAllPublicationsToCentralPortal {
         username = System.getenv("MAVENCENTRAL_USERNAME")
         password = System.getenv("MAVENCENTRAL_TOKEN")
     }
@@ -30,7 +32,7 @@ configure<JavaPluginExtension> {
     }
 
     dependencies {
-        nmcpAggregation(project(project.path))
+        nmcpAggregation(project)
     }
 }
 

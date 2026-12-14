@@ -27,7 +27,7 @@ jobs:
           GPG_PUBLIC_KEY: ${{ secrets.GPG_PUBLIC_KEY }}
           GPG_SECRET_KEY: ${{ secrets.GPG_SECRET_KEY }}
         run: |
-          ./gradlew api:publish api:nmcpPublishAllPublicationsToCentralPortal
+          ./gradlew api:publish api:nmcpPublishAggregationToCentralPortal
 
   publis_native:
     strategy:
@@ -65,4 +65,4 @@ jobs:
           GPG_PUBLIC_KEY: ${{ secrets.GPG_PUBLIC_KEY }}
           GPG_SECRET_KEY: ${{ secrets.GPG_SECRET_KEY }}
         run: |
-          ./gradlew native:publish native:nmcpPublishAllPublicationsToCentralPortal -Ptarget=${{ matrix.target }} -x test
+          ./gradlew native:publish native:nmcpPublishAggregationToCentralPortal -Ptarget=${{ matrix.target }} -x test

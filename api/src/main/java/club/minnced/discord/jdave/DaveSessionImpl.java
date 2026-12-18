@@ -63,6 +63,12 @@ public class DaveSessionImpl implements AutoCloseable {
         }
     }
 
+    public void removeRecognizedUser(@NonNull String userId) {
+        try (Arena local = Arena.ofConfined()) {
+            LibDaveSessionBinding.removeRecognizedUser(this.session, local.allocateFrom(userId));
+        }
+    }
+
     public void setExternalSender(@NonNull ByteBuffer externalSender) {
         LibDaveSessionBinding.setExternalSender(this.session, externalSender);
     }

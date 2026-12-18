@@ -29,6 +29,8 @@ public class LibDaveSessionBinding {
     static final MethodHandle daveCommitResultDestroy;
     static final MethodHandle daveSessionProcessWelcome;
     static final MethodHandle daveWelcomeResultDestroy;
+    static final MethodHandle daveSessionAddRecognizedUser;
+    static final MethodHandle daveSessionRemoveRecognizedUser;
 
     static {
         try {
@@ -76,14 +78,12 @@ public class LibDaveSessionBinding {
             daveSessionSetExternalSender = findVoid("daveSessionSetExternalSender", ADDRESS, ADDRESS, C_SIZE);
 
             // void daveSessionProcessProposals(
-            //   DAVESessionHandle session, uint8_t* proposals, size_t length, char** recognizedUserIds,
-            //   size_t recognizedUserIdsLength, uint8_t** commitWelcomeBytes, size_t* commitWelcomeBytesLength);
+            //   DAVESessionHandle session, uint8_t* proposals, size_t length,
+            //   uint8_t** commitWelcomeBytes, size_t* commitWelcomeBytesLength);
             daveSessionProcessProposals = findVoid(
                     "daveSessionProcessProposals",
                     ADDRESS,
                     ADDRESS.withTargetLayout(JAVA_BYTE),
-                    C_SIZE,
-                    ADDRESS,
                     C_SIZE,
                     ADDRESS,
                     ADDRESS.withTargetLayout(C_SIZE));
@@ -102,13 +102,14 @@ public class LibDaveSessionBinding {
             daveCommitResultDestroy = findVoid("daveCommitResultDestroy", ADDRESS);
 
             // DAVEWelcomeResultHandle daveSessionProcessWelcome(
-            //   DAVESessionHandle session, uint8_t* welcome, size_t length,
-            //   char** recognizedUserIds, size_t recognizedUserIdsLength);
-            daveSessionProcessWelcome =
-                    find(ADDRESS, "daveSessionProcessWelcome", ADDRESS, ADDRESS, C_SIZE, ADDRESS, C_SIZE);
+            //   DAVESessionHandle session, uint8_t* welcome, size_t length);
+            daveSessionProcessWelcome = find(ADDRESS, "daveSessionProcessWelcome", ADDRESS, ADDRESS, C_SIZE);
 
             // void daveWelcomeResultDestroy(DAVEWelcomeResultHandle welcomeResultHandle);
             daveWelcomeResultDestroy = findVoid("daveWelcomeResultDestroy", ADDRESS);
+
+            daveSessionAddRecognizedUser = findVoid("daveSessionAddRecognizedUser", ADDRESS, ADDRESS);
+            daveSessionRemoveRecognizedUser = findVoid("daveSessionRemoveRecognizedUser", ADDRESS, ADDRESS);
         } catch (Throwable e) {
             throw new ExceptionInInitializerError(e);
         }
@@ -219,14 +220,12 @@ public class LibDaveSessionBinding {
         try (Arena local = Arena.ofConfined()) {
             MemorySegment welcomeSizePtr = local.allocate(C_SIZE);
             MemorySegment welcomeArrayPtr = local.allocate(ADDRESS.withTargetLayout(ADDRESS));
-            MemorySegment recognizedUserIdsArray = allocateStringArray(local, recognizedUserIds);
+            addRecognizedUsers(local, session, recognizedUserIds);
 
             daveSessionProcessProposals.invoke(
                     session,
                     MemorySegment.ofBuffer(proposals),
                     toSizeT(proposals.remaining()),
-                    recognizedUserIdsArray,
-                    toSizeT(recognizedUserIds.size()),
                     welcomeArrayPtr,
                     welcomeSizePtr);
 
@@ -281,14 +280,10 @@ public class LibDaveSessionBinding {
             @NonNull ByteBuffer welcome,
             @NonNull List<@NonNull String> recognizedUserIds) {
         try (Arena local = Arena.ofConfined()) {
-            MemorySegment recognizedUserIdsArray = allocateStringArray(local, recognizedUserIds);
+            addRecognizedUsers(local, session, recognizedUserIds);
 
             return (MemorySegment) daveSessionProcessWelcome.invoke(
-                    session,
-                    MemorySegment.ofBuffer(welcome),
-                    toSizeT(welcome.remaining()),
-                    recognizedUserIdsArray,
-                    toSizeT(recognizedUserIds.size()));
+                    session, MemorySegment.ofBuffer(welcome), toSizeT(welcome.remaining()));
         } catch (Throwable e) {
             throw new LibDaveBindingException(e);
         }
@@ -310,14 +305,19 @@ public class LibDaveSessionBinding {
         return arrayPtr.get(arrayLayout, 0).asSlice(0, size);
     }
 
-    @NonNull
-    private static MemorySegment allocateStringArray(@NonNull Arena arena, @NonNull List<@NonNull String> userIds) {
-        MemorySegment recognizedUserIdsArray = arena.allocate(MemoryLayout.sequenceLayout(userIds.size(), ADDRESS));
-
-        for (int i = 0; i < userIds.size(); i++) {
-            recognizedUserIdsArray.setAtIndex(ADDRESS, i, arena.allocateFrom(userIds.get(i)));
+    public static void removeRecognizedUser(@NonNull MemorySegment session, @NonNull MemorySegment userId) {
+        try {
+            daveSessionRemoveRecognizedUser.invoke(session, userId);
+        } catch (Throwable e) {
+            throw new LibDaveBindingException(e);
         }
+    }
 
-        return recognizedUserIdsArray;
+    private static void addRecognizedUsers(
+            @NonNull Arena arena, @NonNull MemorySegment session, @NonNull List<@NonNull String> userIds)
+            throws Throwable {
+        for (String userId : userIds) {
+            daveSessionAddRecognizedUser.invoke(session, arena.allocateFrom(userId));
+        }
     }
 }

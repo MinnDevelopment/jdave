@@ -149,6 +149,7 @@ public class DaveSessionManager implements AutoCloseable {
         }
 
         log.debug("Removing user {}", userId);
+        session.removeRecognizedUser(Long.toUnsignedString(userId));
         DaveDecryptor decryptor = decryptors.remove(userId);
         if (decryptor != null) {
             decryptor.close();
